@@ -26,6 +26,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Infection diffs a pull request against its base commit, which a shallow clone does not have.
+          fetch-depth: 0
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -43,7 +45,12 @@ jobs:
       - name: Install Infection
         run: composer bin infection install --no-interaction --no-progress
 
-      - name: Run Infection
+      - name: Run Infection on the changed lines
+        if: github.event_name == 'pull_request'
+        run: composer infect:ci
+
+      - name: Run Infection on the whole codebase
+        if: github.event_name == 'push'
         run: composer infect:ci
         env:
-          STRYKER_DASHBOARD_API_KEY: ${{ github.event_name == 'push' && secrets.STRYKER_DASHBOARD_API_KEY || '' }}
+          STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
