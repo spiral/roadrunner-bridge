@@ -841,6 +841,18 @@ final class GenerateCommandTest extends ConsoleTestCase
         Assert::string($result)->contains('plugin says beware');
     }
 
+    #[Test]
+    public function missingServicesBasePath(): void
+    {
+        $this->configure('servicesBasePath', $this->workDir . '/missing');
+
+        $result = $this->generate();
+
+        Assert::same($this->exitCode, Command::FAILURE);
+        Assert::string($result)->contains('`servicesBasePath`');
+        Assert::false(\is_dir($this->workDir . '/out'));
+    }
+
     #[BeforeTest]
     protected function prepare(): void
     {
