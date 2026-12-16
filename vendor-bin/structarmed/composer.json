@@ -1,7 +1,7 @@
 {
     "require": {
         "boundwize/structarmed": "^0.23",
-        "nikic/php-parser": "^5.4"
+        "nikic/php-parser": "^5.10"
     },
     "autoload": {
         "psr-4": {
