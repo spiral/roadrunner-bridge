@@ -2,32 +2,42 @@
     "name": "spiral/roadrunner-bridge",
     "type": "library",
     "description": "RoadRunner integration package",
-    "license": "MIT",
+    "keywords": [
+        "spiral",
+        "spiral-framework",
+        "roadrunner",
+        "bridge",
+        "grpc",
+        "queue",
+        "centrifugo",
+        "key-value"
+    ],
     "homepage": "https://spiral.dev",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Anton Titov",
+            "homepage": "https://github.com/wolfy-j"
+        },
+        {
+            "name": "Pavel Buchnev",
+            "homepage": "https://github.com/butschster"
+        },
+        {
+            "name": "Aleksei Gagarin",
+            "homepage": "https://github.com/roxblnfk"
+        },
+        {
+            "name": "Maksim Smakouz",
+            "homepage": "https://github.com/msmakouz"
+        }
+    ],
     "support": {
         "issues": "https://github.com/spiral/roadrunner-bridge/issues",
         "source": "https://github.com/spiral/roadrunner-bridge",
-        "docs": "https://spiral.dev/docs",
+        "docs": "https://spiral.dev/docs/packages-roadrunner-bridge",
         "chat": "https://discord.gg/V6EK4he"
     },
-    "authors": [
-        {
-            "name": "Anton Titov (wolfy-j)",
-            "email": "wolfy-j@spiralscout.com"
-        },
-        {
-            "name": "Pavel Butchnev (butschster)",
-            "email": "pavel.buchnev@spiralscout.com"
-        },
-        {
-            "name": "Aleksei Gagarin (roxblnfk)",
-            "email": "alexey.gagarin@spiralscout.com"
-        },
-        {
-            "name": "Maksim Smakouz (msmakouz)",
-            "email": "maksim.smakouz@spiralscout.com"
-        }
-    ],
     "funding": [
         {
             "type": "github",
