@@ -6,6 +6,7 @@ namespace Spiral\Tests\Queue;
 
 use Mockery as m;
 use Spiral\Goridge\RPC\RPCInterface;
+use Spiral\Queue\Exception\InvalidArgumentException;
 use Spiral\Queue\Options as QueueOptions;
 use Spiral\Queue\SerializerRegistryInterface;
 use Spiral\RoadRunner\Jobs\KafkaOptions;
@@ -20,6 +21,8 @@ use Spiral\RoadRunnerBridge\Queue\PipelineRegistryInterface;
 use Spiral\Serializer\SerializerInterface;
 use Spiral\Tests\TestCase;
 use Testo\Assert;
+use Testo\Data\DataSet;
+use Testo\Expect;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
@@ -211,6 +214,28 @@ final class QueueTest extends TestCase
         Assert::same($options->getTopic(), 'refunds');
     }
 
+    #[DataSet([null], 'not set')]
+    #[DataSet([''], 'empty')]
+    #[Test]
+    public function pushWithoutPipelineIsRejected(?string $pipeline): never
+    {
+        $this->registry->shouldNotReceive('getPipeline');
+        $queue = new Queue($this->serializerRegistry, $this->registry, $pipeline);
+
+        Expect::exception(InvalidArgumentException::class)
+            ->withMessage('You must define RoadRunner queue pipeline.');
+
+        $queue->push('job', 'payload');
+    }
+
+    #[Test]
+    public function objectPayloadClassIsSentInHeader(): void
+    {
+        $task = $this->pushTo(new JobsOptions(), null, new \ArrayObject());
+
+        Assert::same($task->getHeaderLine(Queue::SERIALIZED_CLASS_HEADER_KEY), \ArrayObject::class);
+    }
+
     #[BeforeTest]
     protected function prepare(): void
     {
@@ -223,8 +248,11 @@ final class QueueTest extends TestCase
     /**
      * Pushes through a real RoadRunner queue with the given defaults and returns the task it dispatches.
      */
-    private function pushTo(JobsOptions $defaults, QueueOptions|JobsOptions|null $options): PreparedTaskInterface
-    {
+    private function pushTo(
+        JobsOptions $defaults,
+        QueueOptions|JobsOptions|null $options,
+        mixed $payload = 'payload',
+    ): PreparedTaskInterface {
         $rpc = m::mock(RPCInterface::class);
         $rpc->shouldReceive('withCodec')->andReturnSelf();
         $real = new RoadRunnerQueue('default', $rpc, $defaults);
@@ -246,7 +274,7 @@ final class QueueTest extends TestCase
         $this->serializerRegistry->shouldReceive('getSerializer')->andReturn($serializer = m::mock(SerializerInterface::class));
         $serializer->shouldReceive('serialize')->andReturn('payload');
 
-        $this->queue->push('job', 'payload', $options);
+        $this->queue->push('job', $payload, $options);
 
         \assert($dispatched instanceof PreparedTaskInterface);
         return $dispatched;
