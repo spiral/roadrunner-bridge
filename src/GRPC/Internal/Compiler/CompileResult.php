@@ -11,7 +11,7 @@ namespace Spiral\RoadRunnerBridge\GRPC\Internal\Compiler;
 final readonly class CompileResult
 {
     /**
-     * @param list<string> $files Full paths of the generated files.
+     * @param list<non-empty-string> $files Full paths of the generated files.
      * @param string $warnings Error output of the successful buf run.
      * @param list<string> $foreignNamespaces Top-level namespaces of generated classes outside the base namespace:
      *        they are placed by their full namespace, so the base namespace's autoload rule does not cover them.

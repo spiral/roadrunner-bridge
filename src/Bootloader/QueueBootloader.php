@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Spiral\RoadRunnerBridge\Bootloader;
 
+use Spiral\Boot\AbstractKernel;
 use Spiral\Boot\Bootloader\Bootloader;
-use Spiral\Boot\KernelInterface;
 use Spiral\Core\ConfigsInterface;
 use Spiral\Queue\Bootloader\QueueBootloader as BaseQueueBootloader;
 use Spiral\RoadRunner\Jobs\Consumer;
@@ -59,10 +59,9 @@ final class QueueBootloader extends Bootloader
         ];
     }
 
-    public function init(BaseQueueBootloader $bootloader, KernelInterface $kernel): void
+    public function init(BaseQueueBootloader $bootloader, AbstractKernel $kernel): void
     {
         $bootloader->registerDriverAlias(Queue::class, 'roadrunner');
-        /** @psalm-suppress InvalidArgument KernelInterface lacks the class-name form the kernel accepts */
         $kernel->addDispatcher(Dispatcher::class);
     }
 

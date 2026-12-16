@@ -156,8 +156,7 @@ final class RPCPipelineRegistry implements PipelineRegistryInterface
             );
         }
 
-        // The config file is user input: TPipeline documents its shape but does not enforce it.
-        /** @psalm-suppress DocblockTypeContradiction */
+        /** @psalm-suppress DocblockTypeContradiction The config is user input: TPipeline documents its shape but does not enforce it */
         if (!$this->pipelines[$name]['connector'] instanceof CreateInfoInterface) {
             throw new InvalidArgumentException(
                 \sprintf('Connector should implement %s interface.', CreateInfoInterface::class),

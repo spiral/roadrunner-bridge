@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Spiral\RoadRunnerBridge\Bootloader;
 
 use Psr\Container\ContainerInterface;
+use Spiral\Boot\AbstractKernel;
 use Spiral\Boot\Bootloader\Bootloader;
-use Spiral\Boot\KernelInterface;
 use Spiral\Config\ConfiguratorInterface;
 use Spiral\Config\Patch\Append;
 use Spiral\Core\Attribute\Proxy;
@@ -76,9 +76,8 @@ final class GRPCBootloader extends Bootloader
         $listener instanceof TokenizationListenerInterface and $listenerRegistry->addListener($listener);
     }
 
-    public function boot(KernelInterface $kernel): void
+    public function boot(AbstractKernel $kernel): void
     {
-        /** @psalm-suppress InvalidArgument KernelInterface lacks the class-name form the kernel accepts */
         $kernel->addDispatcher(Dispatcher::class);
     }
 

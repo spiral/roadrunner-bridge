@@ -143,7 +143,6 @@ final class GenerateCommand extends Command
         // Groups that import the same file generate it each.
         $compiled = \array_values(\array_unique($compiled));
         foreach ($generatorRegistry->getGenerators() as $generator) {
-            /** @psalm-suppress ArgumentTypeCoercion Paths of generated files are never empty */
             $generator->run($compiled, $generatedPath, $namespace);
         }
 
@@ -175,11 +174,8 @@ final class GenerateCommand extends Command
     }
 
     /**
-     * Get or detect base namespace. By default fallbacks to kernel namespace.
-     *
-     * @return non-empty-string
-     *
-     * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement The argument, the config and the kernel namespace are not expected to be empty
+     * Get or detect base namespace. By default fallbacks to kernel namespace, which is empty for a kernel
+     * in the global one.
      */
     protected function getNamespace(KernelInterface $kernel, ?string $protoNamespace): string
     {

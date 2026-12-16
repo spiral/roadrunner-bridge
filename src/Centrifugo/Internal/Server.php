@@ -61,21 +61,17 @@ final class Server
                 $pipeline = $this->getHandler($type);
                 $services = $this->services;
 
-                /**
-                 * @psalm-suppress InvalidArgument ScopeInterface lacks the Scope form the container accepts
-                 * @psalm-suppress PossiblyNullArgument A request type without a service fails here; the error handler reports it
-                 */
-                $scope->runScope(
-                    new Scope('centrifugo-request', [RequestInterface::class => $request]),
-                    static fn(): mixed => $pipeline->handle(
-                        new CallContext(
-                            /** @see ServiceInterface::handle() */
-                            Target::fromPair($services->getService($type), 'handle'),
-                            [$request],
-                            [RequestType::class => $type],
-                        ),
+                $handle = static fn(): mixed => $pipeline->handle(
+                    new CallContext(
+                        /** @see ServiceInterface::handle() */
+                        Target::fromPair($services->getService($type), 'handle'),
+                        [$request],
+                        [RequestType::class => $type],
                     ),
                 );
+
+                /** @psalm-suppress InvalidArgument ScopeInterface lacks the Scope form the container accepts */
+                $scope->runScope(new Scope('centrifugo-request', [RequestInterface::class => $request]), $handle);
             } catch (\Throwable $e) {
                 $this->errorHandler->handle($request, $e);
                 unset($e);

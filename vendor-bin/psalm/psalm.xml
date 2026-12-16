@@ -9,7 +9,9 @@
     xmlns="https://getpsalm.org/schema/config"
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
     errorLevel="1"
+    errorBaseline="vendor-bin/psalm/psalm-baseline.xml"
     resolveFromConfigFile="false"
+    findUnusedBaselineEntry="true"
     findUnusedCode="false"
 >
     <projectFiles>

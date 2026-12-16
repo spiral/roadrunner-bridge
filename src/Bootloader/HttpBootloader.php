@@ -7,8 +7,8 @@ namespace Spiral\RoadRunnerBridge\Bootloader;
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
+use Spiral\Boot\AbstractKernel;
 use Spiral\Boot\Bootloader\Bootloader;
-use Spiral\Boot\KernelInterface;
 use Spiral\Bootloader\Http\HttpBootloader as BaseHttpBootloader;
 use Spiral\Config\ConfiguratorInterface;
 use Spiral\RoadRunner\Http\PSR7Worker;
@@ -53,9 +53,8 @@ final class HttpBootloader extends Bootloader
         ]);
     }
 
-    public function boot(KernelInterface $kernel): void
+    public function boot(AbstractKernel $kernel): void
     {
-        /** @psalm-suppress InvalidArgument KernelInterface lacks the class-name form the kernel accepts */
         $kernel->addDispatcher(Dispatcher::class);
     }
 }
