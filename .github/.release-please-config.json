@@ -7,8 +7,7 @@
             "changelog-path": "/CHANGELOG.md"
         }
     },
-    "bootstrap-sha": "c97896deeb5fca293ecc4be3c580d830cd9e366d",
-    "last-release-sha": "32e8a3425bbc0510e44b85e8d261d6a7447fdec8",
+    "bootstrap-sha": "e9860541963b1290992727808bd2d6fdc41ead9c",
     "include-component-in-tag": false,
     "include-v-in-tag": true,
     "changelog-sections": [
