@@ -61,4 +61,18 @@ final class ListCommandTest extends ConsoleTestCase
 +---------+--------+----------+-------------+--------------+---------------+-----------+
 EOL);
     }
+
+    #[Test]
+    public function reportsThatNoPipelinesAreDeclared(): void
+    {
+        $jobs = \Mockery::mock(JobsInterface::class);
+        $this->getContainer()->bindSingleton(JobsInterface::class, $jobs, true);
+        $jobs->shouldReceive('getIterator')->andReturn(new \ArrayIterator([]));
+
+        $result = $this->runCommand('rr:jobs:list');
+
+        Assert::string($result)
+            ->contains('No job pipelines are currently declared for the RoadRunner.')
+            ->notContains('Driver');
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Spiral\Tests\Scaffolder;
 
 use Spiral\Tests\TestCase;
+use Testo\Expect;
 use Testo\Test;
 
 final class CentrifugoHandlerCommandTest extends TestCase
@@ -386,5 +387,13 @@ PHP,
                 "SampleHandler' has been successfully written into 'app/src/Endpoint/Centrifugo/Other/SampleHandler.php",
             ],
         );
+    }
+
+    #[Test]
+    public function unknownServiceTypeIsRejected(): never
+    {
+        Expect::exception(\InvalidArgumentException::class)->withMessage('Invalid service type');
+
+        $this->runCommand('create:centrifugo-handler', ['name' => 'sample', '--type' => 'unknown']);
     }
 }

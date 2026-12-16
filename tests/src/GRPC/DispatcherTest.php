@@ -6,10 +6,13 @@ namespace Spiral\Tests\GRPC;
 
 use Psr\Log\LoggerInterface;
 use Spiral\App\GRPC\Ping\PingResponse;
+use Spiral\App\GRPC\Ping\PingService;
 use Spiral\Boot\FinalizerInterface;
+use Spiral\Exceptions\ExceptionReporterInterface;
 use Spiral\RoadRunner\Payload;
 use Spiral\RoadRunner\Worker;
 use Spiral\RoadRunner\WorkerInterface;
+use Spiral\RoadRunnerBridge\GRPC\Exception\ServiceRegistrationException;
 use Spiral\RoadRunnerBridge\GRPC\Internal\Dispatcher;
 use Spiral\RoadRunnerBridge\GRPC\LocatorInterface;
 use Spiral\RoadRunnerBridge\RoadRunnerMode;
@@ -69,6 +72,44 @@ final class DispatcherTest extends ConsoleTestCase
         $this->mockContainer(LocatorInterface::class)->shouldReceive('getServices')->andReturn([]);
         $logger = $this->mockContainer(LoggerInterface::class);
         $logger->shouldReceive('warning')->once()->with(\Mockery::pattern('/^No gRPC services found/'));
+
+        $worker->shouldReceive('waitPayload')->once()->andReturnNull();
+
+        $this->serveDispatcher(Dispatcher::class);
+    }
+
+    #[Test]
+    public function brokenServiceIsReportedAndWorkerKeepsServing(): void
+    {
+        $worker = $this->mockContainer(WorkerInterface::class, Worker::class);
+        $this->getContainer()->bind(RoadRunnerMode::class, RoadRunnerMode::Grpc);
+        $this->mockContainer(FinalizerInterface::class)->shouldReceive('finalize');
+        $this->getContainer()->bind(PingService::class, static fn(): never => throw new \RuntimeException('No database.'));
+        $reported = null;
+        $this->mockContainer(ExceptionReporterInterface::class)->shouldReceive('report')->once()->andReturnUsing(
+            static function (\Throwable $e) use (&$reported): void {
+                $reported = $e;
+            },
+        );
+
+        $worker->shouldReceive('waitPayload')->once()->andReturnNull();
+
+        $this->serveDispatcher(Dispatcher::class);
+
+        Assert::instanceOf($reported, ServiceRegistrationException::class);
+        Assert::string($reported->getMessage())
+            ->contains('Cannot register service `' . PingService::class . '`')
+            ->contains('No database.');
+    }
+
+    #[Test]
+    public function servesWithoutLogger(): void
+    {
+        $worker = $this->mockContainer(WorkerInterface::class, Worker::class);
+        $this->getContainer()->bind(RoadRunnerMode::class, RoadRunnerMode::Grpc);
+        $this->mockContainer(FinalizerInterface::class)->shouldReceive('finalize');
+        $this->mockContainer(LocatorInterface::class)->shouldReceive('getServices')->andReturn([]);
+        $this->getContainer()->bind(LoggerInterface::class, static fn(): never => throw new \RuntimeException('No logger.'));
 
         $worker->shouldReceive('waitPayload')->once()->andReturnNull();
 
