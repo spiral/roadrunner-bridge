@@ -31,17 +31,24 @@ final class Handler extends AbstractHandler implements ProcessableHandlerInterfa
     private readonly RpcLogger $rpcLogger;
 
     /**
+     * @param RoadRunnerLogger|RpcLogger $logger An {@see RpcLogger} is used as is, with its own context processor:
+     *        give it a {@see FlattenProcessor} to get nested maps as dot-separated keys.
+     *        Passing a {@see RoadRunnerLogger} is deprecated and will not be supported in 6.0.
+     *
      * @psalm-suppress ArgumentTypeCoercion
      */
     public function __construct(
-        RoadRunnerLogger $logger,
+        // The container autowires the first type of the union: an autowired RpcLogger would not flatten the context
+        RoadRunnerLogger|RpcLogger $logger,
         private readonly string $loggerPrefix = '',
         int|string|Level $level = Level::Debug,
         bool $bubble = true,
     ) {
         parent::__construct(Logger::toMonologLevel($level), $bubble);
 
-        $this->rpcLogger = new RpcLogger($logger, new FlattenProcessor());
+        $this->rpcLogger = $logger instanceof RpcLogger
+            ? $logger
+            : new RpcLogger($logger, new FlattenProcessor());
     }
 
     #[\Override]

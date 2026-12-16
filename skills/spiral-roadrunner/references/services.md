@@ -80,4 +80,11 @@ Every attribute value is a string (`"7"`, `"true"`): nested maps become dot-sepa
 sent as `context.<key>`. `time` is when RoadRunner received the record, so a buffering Monolog handler in
 front of this one stamps a whole flush with one time.
 `Spiral\RoadRunnerBridge\Logger\Handler` is public — construct it yourself to attach it to another channel
-or with other settings.
+or with other settings. Pass it a `RoadRunner\PsrLogger\RpcLogger`, whose second argument processes the context:
+
+```php
+new Handler(new RpcLogger($appLogger, new FlattenProcessor()), loggerPrefix: 'app-');
+```
+
+`$appLogger` is `RoadRunner\Logger\Logger` from the container. Without `RoadRunner\PsrLogger\Context\FlattenProcessor`
+nested maps are sent as JSON strings. Passing `RoadRunner\Logger\Logger` to `Handler` directly is deprecated.
