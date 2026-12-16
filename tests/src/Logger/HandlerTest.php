@@ -10,6 +10,8 @@ use Monolog\LogRecord;
 use RoadRunner\AppLogger\DTO\V1\LogAttrs;
 use RoadRunner\AppLogger\DTO\V1\LogEntry;
 use RoadRunner\Logger\Logger;
+use RoadRunner\PsrLogger\RpcLogger;
+use Spiral\Core\Container;
 use Spiral\Goridge\RPC\RPCInterface;
 use Spiral\RoadRunnerBridge\Logger\Handler;
 use Spiral\Tests\TestCase;
@@ -68,6 +70,34 @@ final class HandlerTest extends TestCase
         $monolog->info('Log message');
 
         Assert::same($this->attributes(), ['channel' => 'app-queue']);
+    }
+
+    #[Test]
+    public function usesContextProcessorOfRpcLogger(): void
+    {
+        $rpcLogger = new RpcLogger($this->appLogger(), static fn(array $context): array => $context + ['custom' => 'yes']);
+        $monolog = new Monolog('queue', [new Handler($rpcLogger, loggerPrefix: 'app-')]);
+
+        $monolog->info('Log message', ['user' => ['id' => 1], 'channel' => 'e']);
+
+        Assert::same($this->attributes(), [
+            'channel' => 'app-queue',
+            'user' => '{"id":1}',
+            'context.channel' => 'e',
+            'custom' => 'yes',
+        ]);
+    }
+
+    #[Test]
+    public function autowiredHandlerFlattensContext(): void
+    {
+        $container = new Container();
+        $container->bindSingleton(Logger::class, $this->appLogger());
+        $monolog = new Monolog('default', [$container->make(Handler::class)]);
+
+        $monolog->info('Log message', ['user' => ['id' => 1]]);
+
+        Assert::same($this->attributes(), ['channel' => 'default', 'user.id' => '1']);
     }
 
     #[Test]
