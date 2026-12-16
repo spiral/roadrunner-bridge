@@ -11,7 +11,8 @@
 
 [![Psalm Level](https://shepherd.dev/github/spiral/roadrunner-bridge/level.svg)](https://shepherd.dev/github/spiral/roadrunner-bridge)
 [![Type Coverage](https://shepherd.dev/github/spiral/roadrunner-bridge/coverage.svg)](https://shepherd.dev/github/spiral/roadrunner-bridge)
-[![Codecov](https://codecov.io/gh/spiral/roadrunner-bridge/branch/5.x/graph/badge.svg)](https://codecov.io/gh/spiral/roadrunner-bridge/tree/5.x)
+[![Codecov](https://codecov.io/gh/spiral/roadrunner-bridge/branch/5.x/graph/badge.svg)](https://app.codecov.io/gh/spiral/roadrunner-bridge/tree/5.x)
+[![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fspiral%2Froadrunner-bridge%2F5.x)](https://dashboard.stryker-mutator.io/reports/github.com/spiral/roadrunner-bridge/5.x)
 
 </div>
 
@@ -75,22 +76,34 @@ protected const LOAD = [
 > [!NOTE]
 > Read more about RoadRunner configuration in the [RoadRunner documentation](https://docs.roadrunner.dev).
 
-## AI agent skill
+## Agent skills
 
-The package ships the `spiral-roadrunner` skill in [`skills/`](skills/spiral-roadrunner/SKILL.md).
-It teaches a coding agent (Claude Code, Codex, Cursor and others) to work with the bridge: bootloaders,
-`.rr.yaml` worker modes, queue jobs, gRPC services and code generation, Centrifugo, cache, locks, metrics
-and logging. Ask the agent to migrate the project and the skill walks it through:
+The bridge comes with the [`spiral-roadrunner`](skills/spiral-roadrunner/SKILL.md)
+[Agent Skill](https://agentskills.io) for coding agents such as Claude Code and Codex, so an agent can
+configure the bridge and `.rr.yaml`, write gRPC services, queue jobs and Centrifugo handlers, generate gRPC
+code, and upgrade the project to bridge 5.x and RoadRunner 3.
 
-- upgrading the bridge from 4.x to 5.x;
-- migrating `.rr.yaml` and the binaries to RoadRunner 3.
-
-Install [llm/skills](https://github.com/roxblnfk/skills) to copy the skills of your Composer packages
-into the project (`.agents/skills/` by default) on every `composer install` and `update`:
+Install the [llm/skills](https://github.com/roxblnfk/skills) Composer plugin:
 
 ```bash
 composer require --dev llm/skills
 ```
+
+On every `composer install` and `update` the plugin copies the skills of the project's packages into
+`.agents/skills/`, so they match the installed version of the bridge. The first time, it offers to link them
+into the agent directories the project has, such as `.claude/skills/` for Claude Code.
+
+### Set up by hand
+
+If you skipped the first-run offer or installed with `--no-interaction`, create `skills.json` next to
+`composer.json` and run `composer skills:update`. A `.claude/skills/` that already holds files has to be moved
+out of the way first.
+
+```json
+{"aliases": [".claude/skills"]}
+```
+
+`composer skills:show` lists the skills found and where they come from.
 
 ## gRPC code generation
 
