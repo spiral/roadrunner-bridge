@@ -4,14 +4,20 @@
 # PHP-aware hunk headers in `git diff`.
 *.php diff=php
 
+# List-like manifest: concurrent additions to the same list merge instead of conflicting.
+/composer.json merge=union
+
 # Default: nothing is included in the `composer archive` / dist tarball.
 # Re-include only the files that actually belong to the published package below.
 * export-ignore
 
-# Package metadata and the source code (`Spiral\RoadRunnerBridge\` namespace).
+# Package metadata and top-level documentation.
 /composer.json   -export-ignore
 /LICENSE         -export-ignore
 /README.md       -export-ignore
+/CHANGELOG.md    -export-ignore
+
+# Source code (`Spiral\RoadRunnerBridge\` namespace).
 /src             -export-ignore
 /src/**          -export-ignore
 
