@@ -35,7 +35,7 @@ final class Handler extends AbstractHandler implements ProcessableHandlerInterfa
      *        give it a {@see FlattenProcessor} to get nested maps as dot-separated keys.
      *        Passing a {@see RoadRunnerLogger} is deprecated and will not be supported in 6.0.
      *
-     * @psalm-suppress ArgumentTypeCoercion
+     * @psalm-suppress ArgumentTypeCoercion Monolog itself rejects an unknown level
      */
     public function __construct(
         // The container autowires the first type of the union: an autowired RpcLogger would not flatten the context
@@ -65,6 +65,7 @@ final class Handler extends AbstractHandler implements ProcessableHandlerInterfa
         $context = $record->context + $record->extra;
         // RpcLogger moves the RoadRunner fields aside, but `channel` is this handler's own attribute
         if (\array_key_exists('channel', $context)) {
+            /** @psalm-suppress MixedAssignment A context value has any type */
             $context['context.channel'] = $context['channel'];
             unset($context['channel']);
         }

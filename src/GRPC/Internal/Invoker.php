@@ -54,15 +54,23 @@ final readonly class Invoker implements InvokerInterface
                     try {
                         $message = self::makeInput($method, $input);
 
-                        /** @psalm-suppress InvalidArgument ScopeInterface lacks the Scope form the container accepts */
+                        /**
+                         * @var string $result
+                         * @psalm-suppress InvalidArgument ScopeInterface lacks the Scope form the container accepts
+                         */
                         $result = $scope->runScope(
                             new Scope('grpc-request', [UnaryCallInterface::class => new UnaryCall($ctx, $method, $message)]),
-                            static fn(): string => self::resultToString($handler->handle(
-                                new CallContext(Target::fromPair($service, $method->name), [
-                                    $ctx,
-                                    $message,
-                                ]),
-                            )),
+                            static function () use ($handler, $service, $method, $ctx, $message): string {
+                                /** @var Message $response */
+                                $response = $handler->handle(
+                                    new CallContext(Target::fromPair($service, $method->name), [
+                                        $ctx,
+                                        $message,
+                                    ]),
+                                );
+
+                                return self::resultToString($response);
+                            },
                         );
                     } catch (\Throwable $e) {
                         RpcSpanAttributes::applyServerFailure($span, $e);
@@ -79,6 +87,7 @@ final readonly class Invoker implements InvokerInterface
             );
         } finally {
             # The server sends response headers with a gRPC error too, so the trace context reaches the caller either way.
+            /** @var mixed $headers */
             $headers = $ctx->getValue(ResponseHeaders::class);
             if ($headers instanceof ResponseHeaders) {
                 /**

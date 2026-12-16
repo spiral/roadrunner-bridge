@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Spiral\RoadRunnerBridge\Bootloader;
 
 use Psr\Container\ContainerInterface;
+use Spiral\Boot\AbstractKernel;
 use Spiral\Boot\Bootloader\Bootloader;
-use Spiral\Boot\KernelInterface;
 use Spiral\Config\ConfiguratorInterface;
 use Spiral\Config\Patch\Append;
 use Spiral\Core\Attribute\Proxy;
@@ -76,9 +76,8 @@ final class GRPCBootloader extends Bootloader
         $listener instanceof TokenizationListenerInterface and $listenerRegistry->addListener($listener);
     }
 
-    public function boot(KernelInterface $kernel): void
+    public function boot(AbstractKernel $kernel): void
     {
-        /** @psalm-suppress InvalidArgument KernelInterface lacks the class-name form the kernel accepts */
         $kernel->addDispatcher(Dispatcher::class);
     }
 
@@ -147,19 +146,17 @@ final class GRPCBootloader extends Bootloader
 
         $handler = new AutowireHandler($container);
 
-        /**
-         * @var list<InterceptorInterface|CoreInterceptorInterface> $list
-         * @var ContainerInterface $c
-         * @var FactoryInterface $f
-         */
+        /** @var list<InterceptorInterface|CoreInterceptorInterface> $list */
         $list = [];
+        /** @var ContainerInterface $c */
         $c = $container->get(ContainerInterface::class);
+        /** @var FactoryInterface $f */
         $f = $c->get(FactoryInterface::class);
         foreach ($config->getInterceptors() as $interceptor) {
             $list[] = $this->resolve($interceptor, $c, $factory);
         }
 
-        /** @psalm-suppress ArgumentTypeCoercion The default CompatiblePipelineBuilder also accepts legacy interceptors */
+        /** @psalm-suppress PossiblyInvalidArgument The default CompatiblePipelineBuilder also accepts legacy interceptors */
         return $f->make(Invoker::class, [
             'handler' => $pipelineBuilder->withInterceptors(...$list)->build($handler),
             # Resolved here: autowiring an optional argument would swallow a broken telemetry config.
@@ -182,11 +179,7 @@ final class GRPCBootloader extends Bootloader
     ): GeneratorRegistryInterface {
         $registry = new GeneratorRegistry();
         foreach ($config->getGenerators() as $generator) {
-            $generator = $this->resolve($generator, $container, $factory);
-
-            \assert($generator instanceof GeneratorInterface);
-
-            $registry->addGenerator($generator);
+            $registry->addGenerator($this->resolve($generator, $container, $factory));
         }
 
         return $registry;
@@ -221,8 +214,16 @@ final class GRPCBootloader extends Bootloader
         );
     }
 
+    /**
+     * @template T of object
+     *
+     * @param Autowire|class-string<T>|T $dependency
+     *
+     * @return T
+     */
     private function resolve(mixed $dependency, ContainerInterface $container, FactoryInterface $factory): object
     {
+        /** @var T */
         return match (true) {
             \is_string($dependency) => $container->get($dependency),
             $dependency instanceof Autowire => $dependency->resolve($factory),

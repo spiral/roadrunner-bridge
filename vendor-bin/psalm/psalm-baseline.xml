@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.41.0@35fbd67ccfa9dcc634493673b0c24a5d684c57fe">
+  <file src="src/Centrifugo/Internal/Server.php">
+    <PossiblyNullArgument>
+      <code><![CDATA[$services->getService($type)]]></code>
+    </PossiblyNullArgument>
+  </file>
+  <file src="src/GRPC/Internal/Command/GenerateCommand.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$namespace]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+</files>

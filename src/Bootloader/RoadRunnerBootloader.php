@@ -7,7 +7,6 @@ namespace Spiral\RoadRunnerBridge\Bootloader;
 use Spiral\Boot\AbstractKernel;
 use Spiral\Boot\Bootloader\Bootloader;
 use Spiral\Boot\EnvironmentInterface as GlobalEnvironmentInterface;
-use Spiral\Boot\KernelInterface;
 use Spiral\Goridge\Relay;
 use Spiral\Goridge\RPC\RPC;
 use Spiral\Goridge\RPC\RPCInterface;
@@ -26,7 +25,9 @@ final class RoadRunnerBootloader extends Bootloader
     public function defineSingletons(): array
     {
         return [
-            EnvironmentInterface::class => static fn(
+            EnvironmentInterface::class =>
+            /** @psalm-suppress MixedArgumentTypeCoercion Environment casts a value to string when it reads it */
+            static fn(
                 GlobalEnvironmentInterface $env,
             ): EnvironmentInterface => new Environment($env->getAll()),
 
@@ -34,7 +35,7 @@ final class RoadRunnerBootloader extends Bootloader
 
             RPC::class => RPCInterface::class,
             RPCInterface::class =>
-            /** @psalm-suppress ArgumentTypeCoercion The RPC address always has a default value */
+            /** @psalm-suppress ArgumentTypeCoercion Relay itself rejects an empty address */
                 static fn(
                     EnvironmentInterface $env,
                 ): RPCInterface => new RPC(Relay::create($env->getRPCAddress())),
@@ -51,8 +52,7 @@ final class RoadRunnerBootloader extends Bootloader
     {
         // Register Fallback Dispatcher after all dispatchers
         // It will be called if no other dispatcher can handle RoadRunner request
-        $kernel->bootstrapped(static function (KernelInterface $kernel): void {
-            /** @psalm-suppress InvalidArgument KernelInterface lacks the class-name form the kernel accepts */
+        $kernel->bootstrapped(static function (AbstractKernel $kernel): void {
             $kernel->addDispatcher(FallbackDispatcher::class);
         });
     }

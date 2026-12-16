@@ -48,12 +48,14 @@ final class TracingInterceptor implements InterceptorInterface
             callback: static function (SpanInterface $span) use ($context, $handler, $tracer, $arguments): mixed {
                 # Only inside the span the tracer context names it as the parent of the remote one.
                 $metadata = (array) ($arguments[self::ARG_METADATA] ?? []);
+                /** @var mixed $value */
                 foreach ($tracer->getContext() as $key => $value) {
                     $metadata[$key] = \is_array($value) ? \array_values($value) : [$value];
                 }
                 $arguments[self::ARG_METADATA] = $metadata;
 
                 try {
+                    /** @var mixed $result */
                     $result = $handler->handle($context->withArguments($arguments));
                 } catch (\Throwable $e) {
                     RpcSpanAttributes::applyClientFailure($span, $e);

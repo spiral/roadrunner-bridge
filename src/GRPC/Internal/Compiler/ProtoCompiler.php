@@ -233,7 +233,7 @@ final readonly class ProtoCompiler
     }
 
     /**
-     * @return array<string, int> File path => modification time.
+     * @return array<non-empty-string, int> File path => modification time.
      */
     private function snapshot(): array
     {
@@ -253,9 +253,12 @@ final readonly class ProtoCompiler
 
     /**
      * @param string $source Target path relative to the base path.
+     *
+     * @return non-empty-string
      */
     private function copy(string $file, string $source): string
     {
+        /** @var non-empty-string $target */
         $target = $this->files->normalizePath($this->basePath . '/' . $source);
 
         $this->files->ensureDirectory(\dirname($target));

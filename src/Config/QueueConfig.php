@@ -22,6 +22,7 @@ final readonly class QueueConfig
     public const DEFAULT_LOCK_PREFIX = 'roadrunner-bridge:jobs:';
 
     /**
+     * @param array<non-empty-string, TPipeline> $pipelines
      * @param string $lockPrefix Prefix of the RoadRunner locks that guard pipeline declaration.
      */
     public function __construct(

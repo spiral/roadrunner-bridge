@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Spiral\RoadRunnerBridge\Bootloader;
 
 use Monolog\Handler\ErrorLogHandler;
+use Monolog\Level;
 use Monolog\Logger as Monologger;
 use RoadRunner\Logger\Logger;
 use RoadRunner\PsrLogger\Context\FlattenProcessor;
@@ -34,12 +35,15 @@ final class LoggerBootloader extends Bootloader
         RoadRunnerMode $mode,
         EnvironmentInterface $env,
     ): void {
+        /** @var value-of<Level::NAMES>|value-of<Level::VALUES> $level Monolog itself rejects an unknown level. */
+        $level = $env->get('MONOLOG_DEFAULT_LEVEL', 'INFO');
+
         $bootloader->addHandler('roadrunner', $mode === RoadRunnerMode::Unknown
             ? new ErrorLogHandler()
             : new Handler(
                 logger: new RpcLogger($logger, new FlattenProcessor()),
                 loggerPrefix: (string) $env->get('RR_LOGGER_PREFIX'),
-                level: Monologger::toMonologLevel($env->get('MONOLOG_DEFAULT_LEVEL', 'INFO')),
+                level: Monologger::toMonologLevel($level),
             ));
     }
 }

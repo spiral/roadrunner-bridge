@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Spiral\RoadRunnerBridge\Bootloader;
 
+use Spiral\Boot\AbstractKernel;
 use Spiral\Boot\Bootloader\Bootloader;
-use Spiral\Boot\KernelInterface;
 use Spiral\Core\ConfigsInterface;
 use Spiral\Queue\Bootloader\QueueBootloader as BaseQueueBootloader;
 use Spiral\RoadRunner\Jobs\Consumer;
@@ -22,6 +22,8 @@ use Spiral\RoadRunnerBridge\Queue\PipelineRegistryInterface;
 use Spiral\Serializer\Bootloader\SerializerBootloader;
 
 /**
+ * @psalm-import-type TPipeline from QueueConfig
+ *
  * @api
  */
 final class QueueBootloader extends Bootloader
@@ -46,6 +48,7 @@ final class QueueBootloader extends Bootloader
             PayloadDeserializerInterface::class => PayloadDeserializer::class,
 
             QueueConfig::class => static function (ConfigsInterface $configs): QueueConfig {
+                /** @var array{pipelines?: array<non-empty-string, TPipeline>, lockPrefix?: scalar} $config */
                 $config = $configs->getConfig('queue');
 
                 return new QueueConfig(
@@ -56,10 +59,9 @@ final class QueueBootloader extends Bootloader
         ];
     }
 
-    public function init(BaseQueueBootloader $bootloader, KernelInterface $kernel): void
+    public function init(BaseQueueBootloader $bootloader, AbstractKernel $kernel): void
     {
         $bootloader->registerDriverAlias(Queue::class, 'roadrunner');
-        /** @psalm-suppress InvalidArgument KernelInterface lacks the class-name form the kernel accepts */
         $kernel->addDispatcher(Dispatcher::class);
     }
 

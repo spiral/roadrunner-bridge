@@ -117,6 +117,34 @@ final class GRPCBootloaderTest extends TestCase
     }
 
     #[Test]
+    public function generatorsAreResolvedFromConfig(): void
+    {
+        // The registry keeps one generator per class, so each needs its own.
+        $instance = new class implements GeneratorInterface {
+            #[\Override]
+            public function run(array $files, string $targetPath, string $namespace): void {}
+        };
+        $byName = new class implements GeneratorInterface {
+            #[\Override]
+            public function run(array $files, string $targetPath, string $namespace): void {}
+        };
+        $autowired = new class implements GeneratorInterface {
+            #[\Override]
+            public function run(array $files, string $targetPath, string $namespace): void {}
+        };
+        $container = $this->getContainer();
+        $container->bindSingleton('generator.by-name', $byName);
+        $container->bindSingleton('generator.autowired', $autowired);
+        $container->bindSingleton(GRPCConfig::class, new GRPCConfig([
+            'generators' => [$instance, 'generator.by-name', new Autowire('generator.autowired')],
+        ]));
+
+        $registry = $container->get(GeneratorRegistryInterface::class);
+
+        Assert::same([...$registry->getGenerators()], [$instance, $byName, $autowired]);
+    }
+
+    #[Test]
     public function configShouldBeDefined(): void
     {
         $configurator = $this->getContainer()->get(ConfigsInterface::class);

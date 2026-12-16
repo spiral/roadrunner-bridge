@@ -7,6 +7,7 @@ namespace Spiral\Tests\GRPC;
 use Psr\Log\LoggerInterface;
 use Spiral\App\GRPC\Ping\PingResponse;
 use Spiral\App\GRPC\Ping\PingService;
+use Spiral\App\GRPC\Ping\PingServiceInterface;
 use Spiral\Boot\FinalizerInterface;
 use Spiral\Exceptions\ExceptionReporterInterface;
 use Spiral\RoadRunner\Payload;
@@ -61,6 +62,30 @@ final class DispatcherTest extends ConsoleTestCase
         $worker->shouldReceive('waitPayload')->once()->with()->andReturnNull();
 
         $this->serveDispatcher(Dispatcher::class);
+    }
+
+    #[Test]
+    public function foundServiceAnswersCalls(): void
+    {
+        $worker = $this->mockContainer(WorkerInterface::class, Worker::class);
+        $this->getContainer()->bind(RoadRunnerMode::class, RoadRunnerMode::Grpc);
+        $this->mockContainer(FinalizerInterface::class)->shouldReceive('finalize')->once()->with(false);
+        $worker->shouldReceive('waitPayload')->twice()->andReturn(
+            new Payload('', \json_encode(['service' => PingServiceInterface::NAME, 'method' => 'Ping', 'context' => []])),
+            null,
+        );
+        $response = null;
+        $worker->shouldReceive('respond')->once()->andReturnUsing(
+            static function (Payload $payload) use (&$response): void {
+                $response = $payload;
+            },
+        );
+
+        $this->serveDispatcher(Dispatcher::class);
+
+        \assert($response instanceof Payload);
+        // The body of an empty message is empty, like the body of an error: only the header tells them apart.
+        Assert::false(\array_key_exists('error', \json_decode($response->header, true, flags: \JSON_THROW_ON_ERROR)));
     }
 
     #[Test]

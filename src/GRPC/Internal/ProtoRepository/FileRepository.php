@@ -11,6 +11,9 @@ use Spiral\RoadRunnerBridge\GRPC\ProtoRepository\ProtoFilesRepositoryInterface;
  */
 final readonly class FileRepository implements ProtoFilesRepositoryInterface
 {
+    /**
+     * @param array<non-empty-string> $protoFiles
+     */
     public function __construct(
         private array $protoFiles,
     ) {}

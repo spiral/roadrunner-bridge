@@ -50,7 +50,6 @@ final class ServiceLocator implements LocatorInterface, TokenizationListenerInte
 
             // Deduplicate parents
             foreach ($interfaces as $className => $reflection) {
-                /** @psalm-suppress RedundantCondition Psalm reads isSubclassOf() as a type assertion, not a check */
                 if ($interface->isSubclassOf($className)) {
                     continue 2;
                 }

@@ -12,6 +12,7 @@ use Spiral\Boot\FinalizerInterface;
 use Spiral\Core\Attribute\Proxy;
 use Spiral\Exceptions\ExceptionReporterInterface;
 use Spiral\RoadRunner\GRPC\Server;
+use Spiral\RoadRunner\GRPC\ServiceInterface;
 use Spiral\RoadRunner\WorkerInterface;
 use Spiral\RoadRunnerBridge\GRPC\Exception\ServiceRegistrationException;
 use Spiral\RoadRunnerBridge\GRPC\LocatorInterface;
@@ -36,6 +37,7 @@ final readonly class Dispatcher implements DispatcherInterface
     #[\Override]
     public function serve(): void
     {
+        /** @var ContainerInterface $container */
         $container = $this->container->get(ContainerInterface::class);
 
         /** @var Server $server */
@@ -54,7 +56,9 @@ final readonly class Dispatcher implements DispatcherInterface
 
         foreach ($services as $interface => $service) {
             try {
-                $server->registerService($interface, $container->get($service->getName()));
+                /** @var ServiceInterface $instance */
+                $instance = $container->get($service->getName());
+                $server->registerService($interface, $instance);
             } catch (\Throwable $e) {
                 $this->handleException(new ServiceRegistrationException(
                     "Cannot register service `{$service->getName()}`: {$e->getMessage()}",
@@ -78,7 +82,9 @@ final readonly class Dispatcher implements DispatcherInterface
     private function warn(string $message): void
     {
         try {
-            $this->container->get(LoggerInterface::class)->warning($message);
+            /** @var LoggerInterface $logger */
+            $logger = $this->container->get(LoggerInterface::class);
+            $logger->warning($message);
         } catch (\Throwable) {
             // logging is optional here
         }
@@ -87,7 +93,9 @@ final readonly class Dispatcher implements DispatcherInterface
     private function handleException(\Throwable $e): void
     {
         try {
-            $this->container->get(ExceptionReporterInterface::class)->report($e);
+            /** @var ExceptionReporterInterface $reporter */
+            $reporter = $this->container->get(ExceptionReporterInterface::class);
+            $reporter->report($e);
         } catch (\Throwable) {
             // no need to notify when unable to register an exception
         }

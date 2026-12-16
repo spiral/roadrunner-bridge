@@ -45,6 +45,9 @@ class CentrifugoHandlerDeclaration extends AbstractDeclaration implements HasIns
         }
     }
 
+    /**
+     * @param array{request: class-string<RequestInterface>, use: array<string>, body?: string} $data
+     */
     public function setType(array $data): void
     {
         $this->namespace->addUse($data['request']);
