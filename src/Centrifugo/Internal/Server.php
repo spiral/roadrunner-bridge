@@ -41,7 +41,9 @@ final class Server
         private readonly ErrorHandlerInterface $errorHandler,
         ?PipelineBuilderInterface $pipelineBuilder = null,
     ) {
-        $this->pipelineBuilder = $pipelineBuilder ?? $container->get(CompatiblePipelineBuilder::class);
+        /** @var PipelineBuilderInterface $builder */
+        $builder = $pipelineBuilder ?? $container->get(CompatiblePipelineBuilder::class);
+        $this->pipelineBuilder = $builder;
         $this->handler = new AutowireHandler($container);
     }
 
@@ -50,6 +52,7 @@ final class Server
      */
     public function serve(CentrifugoWorkerInterface $worker): void
     {
+        /** @var ScopeInterface $scope */
         $scope = $this->container->get(ScopeInterface::class);
 
         while ($request = $worker->waitRequest()) {
@@ -58,7 +61,10 @@ final class Server
                 $pipeline = $this->getHandler($type);
                 $services = $this->services;
 
-                /** @psalm-suppress PossiblyNullArgument A request type without a service fails here; the error handler reports it */
+                /**
+                 * @psalm-suppress InvalidArgument ScopeInterface lacks the Scope form the container accepts
+                 * @psalm-suppress PossiblyNullArgument A request type without a service fails here; the error handler reports it
+                 */
                 $scope->runScope(
                     new Scope('centrifugo-request', [RequestInterface::class => $request]),
                     static fn(): mixed => $pipeline->handle(

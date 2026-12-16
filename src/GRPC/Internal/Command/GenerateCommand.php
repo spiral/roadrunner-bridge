@@ -159,6 +159,7 @@ final class GenerateCommand extends Command
      */
     protected function getPath(KernelInterface $kernel, ?Path $generatedPath): string
     {
+        /** @var string $path */
         $path = $this->argument('path');
         if ($path !== 'auto') {
             return (string) Path::create($path)->absolute();
@@ -178,10 +179,11 @@ final class GenerateCommand extends Command
      *
      * @return non-empty-string
      *
-     * @psalm-suppress LessSpecificReturnStatement The argument, the config and the kernel namespace are not expected to be empty
+     * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement The argument, the config and the kernel namespace are not expected to be empty
      */
     protected function getNamespace(KernelInterface $kernel, ?string $protoNamespace): string
     {
+        /** @var string $namespace */
         $namespace = $this->argument('namespace');
         if ($namespace !== 'auto') {
             return $namespace;

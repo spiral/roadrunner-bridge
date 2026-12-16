@@ -26,7 +26,9 @@ final class RoadRunnerBootloader extends Bootloader
     public function defineSingletons(): array
     {
         return [
-            EnvironmentInterface::class => static fn(
+            EnvironmentInterface::class =>
+            /** @psalm-suppress MixedArgumentTypeCoercion Only the RR_* variables are read, RoadRunner sets them as strings */
+            static fn(
                 GlobalEnvironmentInterface $env,
             ): EnvironmentInterface => new Environment($env->getAll()),
 

@@ -8,8 +8,8 @@ use Spiral\Core\Container\Autowire;
 use Spiral\Core\CoreInterceptorInterface;
 use Spiral\Core\InjectableConfig;
 use Spiral\Grpc\Client\Config\GrpcClientConfig;
+use Spiral\Grpc\Client\Config\ServiceConfig;
 use Spiral\Interceptors\InterceptorInterface;
-use Spiral\RoadRunner\GRPC\ServiceInterface;
 use Spiral\RoadRunnerBridge\GRPC\Generator\GeneratorInterface;
 
 /**
@@ -19,6 +19,26 @@ final class GRPCConfig extends InjectableConfig
 {
     public const CONFIG = 'grpc';
 
+    /**
+     * @var array{
+     *     bufPath?: string|null,
+     *     protocPath?: string|null,
+     *     pluginPath?: string|null,
+     *     bufTemplate?: string|null,
+     *     generatedPath?: non-empty-string|null,
+     *     namespace?: string|null,
+     *     servicesBasePath?: string|null,
+     *     services?: array<non-empty-string>|non-empty-string|null,
+     *     interceptors?: array<Autowire|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>>|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>|null,
+     *     generators?: array<Autowire|class-string<GeneratorInterface>|GeneratorInterface>|class-string<GeneratorInterface>|null,
+     *     client?: GrpcClientConfig|array{
+     *         interceptors?: array<Autowire<InterceptorInterface>|class-string<InterceptorInterface>|InterceptorInterface>,
+     *         services?: array<ServiceConfig>
+     *     }|null
+     * }
+     *
+     * @psalm-suppress NonInvariantDocblockPropertyType InjectableConfig only fills it with the application config
+     */
     protected array $config = [
         'bufPath' => null,
         'protocPath' => null,
@@ -111,7 +131,7 @@ final class GRPCConfig extends InjectableConfig
     }
 
     /**
-     * @return array<class-string<ServiceInterface>>
+     * @return array<non-empty-string> Paths of the proto files to generate code from.
      *
      * @psalm-capabilities read-props
      */

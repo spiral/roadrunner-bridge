@@ -22,6 +22,8 @@ use Spiral\RoadRunnerBridge\Queue\PipelineRegistryInterface;
 use Spiral\Serializer\Bootloader\SerializerBootloader;
 
 /**
+ * @psalm-import-type TPipeline from QueueConfig
+ *
  * @api
  */
 final class QueueBootloader extends Bootloader
@@ -46,6 +48,7 @@ final class QueueBootloader extends Bootloader
             PayloadDeserializerInterface::class => PayloadDeserializer::class,
 
             QueueConfig::class => static function (ConfigsInterface $configs): QueueConfig {
+                /** @var array{pipelines?: array<non-empty-string, TPipeline>, lockPrefix?: scalar} $config */
                 $config = $configs->getConfig('queue');
 
                 return new QueueConfig(

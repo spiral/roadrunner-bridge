@@ -59,11 +59,9 @@ final class ServiceRegistry implements RegistryInterface
         return isset($this->services[$requestType->value]);
     }
 
-    /**
-     * @psalm-suppress LessSpecificReturnStatement The container returns the configured service
-     */
     private function createService(Autowire|ServiceInterface|string $service): ServiceInterface
     {
+        /** @var ServiceInterface */
         return match (true) {
             $service instanceof ServiceInterface => $service,
             $service instanceof Autowire => $service->resolve($this->factory),

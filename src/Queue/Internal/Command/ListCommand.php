@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Spiral\RoadRunnerBridge\Queue\Internal\Command;
 
+use RoadRunner\Jobs\DTO\V1\Stat;
 use Spiral\Console\Attribute\AsCommand;
 use Spiral\Console\Command;
 use Spiral\RoadRunner\Jobs\Exception\JobsException;
@@ -39,6 +40,7 @@ final class ListCommand extends Command
             \is_callable([$queue, 'getPipelineStat']) or throw new \RuntimeException(
                 'The queue does not support the pipeline statistics.',
             );
+            /** @var Stat|null $stat */
             $stat = $queue->getPipelineStat();
             \assert($stat !== null);
 

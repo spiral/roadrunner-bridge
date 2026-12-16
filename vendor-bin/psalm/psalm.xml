@@ -8,7 +8,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
-    errorLevel="2"
+    errorLevel="1"
     resolveFromConfigFile="false"
     findUnusedCode="false"
 >
@@ -27,6 +27,8 @@
                 <referencedClass name="Spiral\Core\CoreInterceptorInterface" />
             </errorLevel>
         </DeprecatedInterface>
+        <!-- Spiral declares constants meant for overriding with a null or empty default and no type -->
+        <InvalidClassConstantType errorLevel="suppress" />
         <!--
             Psalm 7 asks for purity/immutability annotations to aid taint analysis, which this package
             does not run. On public interfaces and non-final methods they would restrict user

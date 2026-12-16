@@ -19,6 +19,14 @@ final class CentrifugoConfig extends InjectableConfig
 {
     public const CONFIG = 'centrifugo';
 
+    /**
+     * @var array{
+     *     services?: array<non-empty-string, TService>|null,
+     *     interceptors?: array<non-empty-string, list<TInterceptor|TLegacyInterceptor>>|null
+     * }
+     *
+     * @psalm-suppress NonInvariantDocblockPropertyType InjectableConfig only fills it with the application config
+     */
     protected array $config = [
         'services' => [],
         'interceptors' => [],

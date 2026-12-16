@@ -11,6 +11,7 @@ use Spiral\RoadRunnerBridge\GRPC\ProtoRepository\ProtoFilesRepositoryInterface;
  */
 final readonly class CompositeRepository implements ProtoFilesRepositoryInterface
 {
+    /** @var array<ProtoFilesRepositoryInterface> */
     private array $repositories;
 
     public function __construct(ProtoFilesRepositoryInterface ...$repositories)

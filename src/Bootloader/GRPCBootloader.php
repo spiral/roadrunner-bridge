@@ -147,19 +147,17 @@ final class GRPCBootloader extends Bootloader
 
         $handler = new AutowireHandler($container);
 
-        /**
-         * @var list<InterceptorInterface|CoreInterceptorInterface> $list
-         * @var ContainerInterface $c
-         * @var FactoryInterface $f
-         */
+        /** @var list<InterceptorInterface|CoreInterceptorInterface> $list */
         $list = [];
+        /** @var ContainerInterface $c */
         $c = $container->get(ContainerInterface::class);
+        /** @var FactoryInterface $f */
         $f = $c->get(FactoryInterface::class);
         foreach ($config->getInterceptors() as $interceptor) {
             $list[] = $this->resolve($interceptor, $c, $factory);
         }
 
-        /** @psalm-suppress ArgumentTypeCoercion The default CompatiblePipelineBuilder also accepts legacy interceptors */
+        /** @psalm-suppress PossiblyInvalidArgument The default CompatiblePipelineBuilder also accepts legacy interceptors */
         return $f->make(Invoker::class, [
             'handler' => $pipelineBuilder->withInterceptors(...$list)->build($handler),
             # Resolved here: autowiring an optional argument would swallow a broken telemetry config.
@@ -182,11 +180,7 @@ final class GRPCBootloader extends Bootloader
     ): GeneratorRegistryInterface {
         $registry = new GeneratorRegistry();
         foreach ($config->getGenerators() as $generator) {
-            $generator = $this->resolve($generator, $container, $factory);
-
-            \assert($generator instanceof GeneratorInterface);
-
-            $registry->addGenerator($generator);
+            $registry->addGenerator($this->resolve($generator, $container, $factory));
         }
 
         return $registry;
@@ -221,8 +215,16 @@ final class GRPCBootloader extends Bootloader
         );
     }
 
+    /**
+     * @template T of object
+     *
+     * @param Autowire|class-string<T>|T $dependency
+     *
+     * @return T
+     */
     private function resolve(mixed $dependency, ContainerInterface $container, FactoryInterface $factory): object
     {
+        /** @var T */
         return match (true) {
             \is_string($dependency) => $container->get($dependency),
             $dependency instanceof Autowire => $dependency->resolve($factory),
