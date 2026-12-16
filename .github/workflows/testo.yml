@@ -9,6 +9,10 @@ name: testo
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   testo:
     uses: spiral/gh-actions/.github/workflows/testo.yml@master
@@ -33,7 +37,7 @@ jobs:
       # fileinfo is built in on Linux but not enabled by default on Windows runners.
       extensions: sockets, fileinfo
       php: >-
-        ['8.2', '8.5']
+        ['8.2', '8.5', '8.6']
       run: vendor/bin/testo --suite=Unit
 
   acceptance:
@@ -44,5 +48,5 @@ jobs:
       # fileinfo is built in on Linux but not enabled by default on Windows runners.
       extensions: sockets, fileinfo
       php: >-
-        ['8.2', '8.5']
+        ['8.2', '8.5', '8.6']
       run: vendor/bin/testo --suite=Acceptance
