@@ -22,6 +22,7 @@ jobs:
       dependencies: >-
         ['lowest', 'highest']
       run: vendor/bin/testo --suite=Unit
+      dload-cache: true
       # Acceptance tests run the app in separate processes, so only the Unit suite reports coverage.
       codecov: true
       codecov-php: '8.5'
@@ -39,6 +40,7 @@ jobs:
       php: >-
         ['8.2', '8.5', '8.6']
       run: vendor/bin/testo --suite=Unit
+      dload-cache: true
 
   acceptance:
     uses: spiral/gh-actions/.github/workflows/testo.yml@master
@@ -50,3 +52,4 @@ jobs:
       php: >-
         ['8.2', '8.5', '8.6']
       run: vendor/bin/testo --suite=Acceptance
+      dload-cache: true
