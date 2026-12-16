@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.1.0](https://github.com/spiral/roadrunner-bridge/compare/v5.0.0...v5.1.0) (2026-12-16)
+
+
+### Features
+
+* **Logger:** accept RpcLogger in Handler and require psr-logger 1.4 ([#171](https://github.com/spiral/roadrunner-bridge/issues/171)) ([4cce21f](https://github.com/spiral/roadrunner-bridge/commit/4cce21f273c73f3694d55de0b6505b21fa925012))
+
+
+### Documentation
+
+* add the mutation badge and rewrite the agent skills section ([#187](https://github.com/spiral/roadrunner-bridge/issues/187)) ([99ce394](https://github.com/spiral/roadrunner-bridge/commit/99ce39462007f59f0814a28733e45adc8fd296ad))
+
+
+### Code Refactoring
+
+* raise Psalm to level 1 ([#186](https://github.com/spiral/roadrunner-bridge/issues/186)) ([9a9bbfb](https://github.com/spiral/roadrunner-bridge/commit/9a9bbfb669ffb384ac359aaeddb3ada89c425549))
+
 ## [5.0.0](https://github.com/spiral/roadrunner-bridge/compare/v4.1.0...v5.0.0) (2026-11-24)
 
 
