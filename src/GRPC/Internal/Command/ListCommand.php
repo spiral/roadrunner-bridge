@@ -32,6 +32,7 @@ final class ListCommand extends Command
         ]);
 
         foreach ($services as $interface => $reflection) {
+            /** @psalm-suppress UndefinedConstant generated service interfaces declare NAME, roadrunner/grpc's ServiceInterface does not */
             $table->addRow([
                 $interface::NAME,
                 $reflection->getName(),

@@ -29,6 +29,9 @@ use Spiral\RoadRunnerBridge\Config\CentrifugoConfig;
  */
 final class CentrifugoBootloader extends Bootloader
 {
+    /**
+     * @param ConfiguratorInterface<*> $config
+     */
     public function __construct(
         private readonly ConfiguratorInterface $config,
     ) {}

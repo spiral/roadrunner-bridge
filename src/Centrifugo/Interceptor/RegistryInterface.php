@@ -9,8 +9,8 @@ use Spiral\Core\CoreInterceptorInterface;
 use Spiral\Interceptors\InterceptorInterface;
 
 /**
- * @psalm-type TLegacyInterceptor = Autowire|CoreInterceptorInterface|class-string<CoreInterceptorInterface>
- * @psalm-type TInterceptor = Autowire|InterceptorInterface|class-string<InterceptorInterface>
+ * @psalm-type TLegacyInterceptor = Autowire<*>|CoreInterceptorInterface|class-string<CoreInterceptorInterface>
+ * @psalm-type TInterceptor = Autowire<*>|InterceptorInterface|class-string<InterceptorInterface>
  *
  * @api
  */

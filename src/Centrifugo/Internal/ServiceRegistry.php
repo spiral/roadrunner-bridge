@@ -59,6 +59,9 @@ final class ServiceRegistry implements RegistryInterface
         return isset($this->services[$requestType->value]);
     }
 
+    /**
+     * @param Autowire<*>|ServiceInterface|string $service
+     */
     private function createService(Autowire|ServiceInterface|string $service): ServiceInterface
     {
         /** @var ServiceInterface */

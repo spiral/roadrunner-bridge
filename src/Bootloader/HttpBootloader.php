@@ -46,6 +46,9 @@ final class HttpBootloader extends Bootloader
         ];
     }
 
+    /**
+     * @param ConfiguratorInterface<*> $config
+     */
     public function init(ConfiguratorInterface $config): void
     {
         $config->setDefaults(HttpWorkerConfig::CONFIG, [
