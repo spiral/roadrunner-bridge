@@ -29,8 +29,8 @@ final class GRPCConfig extends InjectableConfig
      *     namespace?: string|null,
      *     servicesBasePath?: string|null,
      *     services?: array<non-empty-string>|non-empty-string|null,
-     *     interceptors?: array<Autowire|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>>|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>|null,
-     *     generators?: array<Autowire|class-string<GeneratorInterface>|GeneratorInterface>|class-string<GeneratorInterface>|null,
+     *     interceptors?: array<Autowire<*>|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>>|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>|null,
+     *     generators?: array<Autowire<*>|class-string<GeneratorInterface>|GeneratorInterface>|class-string<GeneratorInterface>|null,
      *     client?: GrpcClientConfig|array{
      *         interceptors?: array<Autowire<InterceptorInterface>|class-string<InterceptorInterface>|InterceptorInterface>,
      *         services?: array<ServiceConfig>
@@ -141,7 +141,7 @@ final class GRPCConfig extends InjectableConfig
     }
 
     /**
-     * @return array<Autowire|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>>
+     * @return array<Autowire<*>|class-string<InterceptorInterface>|class-string<CoreInterceptorInterface>>
      */
     public function getInterceptors(): array
     {
@@ -149,7 +149,7 @@ final class GRPCConfig extends InjectableConfig
     }
 
     /**
-     * @return array<Autowire|class-string<GeneratorInterface>|GeneratorInterface>
+     * @return array<Autowire<*>|class-string<GeneratorInterface>|GeneratorInterface>
      */
     public function getGenerators(): array
     {

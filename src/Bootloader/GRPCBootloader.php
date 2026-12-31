@@ -41,6 +41,9 @@ use Spiral\Tokenizer\TokenizerListenerRegistryInterface;
  */
 final class GRPCBootloader extends Bootloader
 {
+    /**
+     * @param ConfiguratorInterface<*> $config
+     */
     public function __construct(
         private readonly ConfiguratorInterface $config,
     ) {}
@@ -82,7 +85,7 @@ final class GRPCBootloader extends Bootloader
     }
 
     /**
-     * @param Autowire|class-string<CoreInterceptorInterface>|CoreInterceptorInterface $interceptor
+     * @param Autowire<*>|class-string<CoreInterceptorInterface>|CoreInterceptorInterface $interceptor
      */
     public function addInterceptor(string|CoreInterceptorInterface|Autowire $interceptor): void
     {
@@ -93,7 +96,7 @@ final class GRPCBootloader extends Bootloader
     }
 
     /**
-     * @param Autowire|class-string<GeneratorInterface>|GeneratorInterface $generator
+     * @param Autowire<*>|class-string<GeneratorInterface>|GeneratorInterface $generator
      */
     public function addGenerator(string|GeneratorInterface|Autowire $generator): void
     {
@@ -217,7 +220,7 @@ final class GRPCBootloader extends Bootloader
     /**
      * @template T of object
      *
-     * @param Autowire|class-string<T>|T $dependency
+     * @param Autowire<*>|class-string<T>|T $dependency
      *
      * @return T
      */
